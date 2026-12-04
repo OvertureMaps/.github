@@ -1,6 +1,6 @@
-<img src="https://docs.overturemaps.org/img/omf_logo_transparent.png" width="160" align="right" alt="Overture Maps Foundation" />
-
 ## Welcome to the Overture Maps Foundation
+
+<img src="https://docs.overturemaps.org/img/omf_logo_transparent.png" width="140" align="right" alt="Overture Maps Foundation" />
 
 The [Overture Maps Foundation](https://overturemaps.org) is a Linux Foundation initiative producing free, open, and interoperable map data for developers and organizations worldwide. Our datasets cover the core [themes](https://docs.overturemaps.org/schema/) of the physical world: addresses, buildings, divisions, places, transportation, and base features, released as cloud-native GeoParquet files, versioned and ready to build on.
 
