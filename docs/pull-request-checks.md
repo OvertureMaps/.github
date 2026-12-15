@@ -12,7 +12,7 @@ In addition to the workflow checks below, all PRs also require a passing [DCO ch
 
 ### Fix a failing PR title check
 
-Edit the PR title to match one of the formats in [PR title format](#pr-title-format) below. If your repo requires **Overture PR Checks (v2)**, only `type: description` is accepted; if it requires the original **Overture PR Checks**, all formats below are accepted. The comment posted on the PR clears automatically once the title passes.
+Edit the PR title to match the `type: description` format in [PR title format](#pr-title-format) below, using one of the eleven accepted types. Pick the type whose [contract](#pr-type-contracts) your PR actually keeps; if it fits none, split the PR. Fixed the title? The check does not pick up an edit automatically, so re-run it from the Checks tab (or the button in the failure comment). The comment posted on the PR clears once the title passes.
 
 To skip the check for automated or exceptional PRs, add a `bot` or `ignore-semantic-pull-request` label.
 
@@ -35,34 +35,115 @@ Leave a comment, push a commit, or remove the `stale` label. Any of these reset 
 type: Short description of the change
 type(scope): Short description of the change
 type(scope)!: Short description of the change
-
-[TYPE] Short description of the change
-[TYPE](scope) Short description of the change
-[BREAKING][TYPE] Short description of the change
 ```
 
-The optional `(scope)` narrows the area of the codebase affected (e.g. `refactor(schema): consolidate validation logic`). A `!` before the colon (or a `[BREAKING]` prefix) marks a breaking change (e.g. `feat(api)!: remove deprecated endpoint`).
+The optional `(scope)` narrows the area of the codebase affected (e.g. `refactor(schema): consolidate validation logic`). A `!` before the colon marks a breaking change (e.g. `feat(api)!: remove deprecated endpoint`).
 
-Use `[WIP]` as a prefix on repos without draft PR support.
+| Type | Use for |
+|---|---|
+| `fix` | Fixing a defect (including security fixes, e.g. `fix(security): sanitize user input`) |
+| `feat` | Adding new functionality or improving existing functionality |
+| `docs` | Documentation-only changes |
+| `style` | Formatting-only changes that do not alter meaning |
+| `refactor` | Code restructuring without behavior change |
+| `test` | Adding or updating tests |
+| `chore` | Repository housekeeping with no effect on runtime behavior, build output or docs |
+| `perf` | Performance improvements |
+| `build` | Build system, packaging and dependency changes, including dependency updates |
+| `ci` | CI/CD configuration and automation changes |
+| `revert` | Undoing a previous change |
 
-| Conventional Commits type | Legacy equivalent | Use for |
-|---|---|---|
-| `fix` | `BUG`, `SECURITY` | Fixing a defect (including security fixes, e.g. `fix(security): sanitize user input`) |
-| `feat` | `FEATURE`, `ENHANCEMENT` | Adding new functionality or improving existing functionality |
-| `docs` | `DOCS` | Documentation-only changes |
-| `refactor` | `REFACTOR` | Code restructuring without behavior change |
-| `test` | `TEST` | Adding or updating tests |
-| `chore` | `CHORE` | Maintenance, dependency updates, tooling |
-| `perf` | `PERFORMANCE` | Performance improvements |
+Overture PR Checks (v2) is the title workflow required across the organization. It accepts these eleven types in the `type:` syntax only. `INVESTIGATION` has no Conventional Commits equivalent and isn't accepted. Exploratory or spike work shouldn't typically result in PRs.
 
-`INVESTIGATION` has no Conventional Commits equivalent and isn't accepted by either workflow — exploratory or spike work shouldn't typically result in PRs.
+The original **Overture PR Checks** workflow has been retired. It also accepted the bracket syntax (`[TYPE] Short description`, `[BREAKING][TYPE] Short description`) and these legacy type words, which map to the types above: `BUG` and `SECURITY` to `fix`, `FEATURE` and `ENHANCEMENT` to `feat`, `DOCS` to `docs`, `REFACTOR` to `refactor`, `TEST` to `test`, `CHORE` to `chore`, and `PERFORMANCE` to `perf`. It never accepted `style`, `build`, `ci` or `revert`, so those four types have no legacy equivalent.
 
-Overture offers two reusable PR title workflows a repo can require:
+Since this check runs as an org-required workflow, individual repos have no toggleable input to control it. See the [maintainer guide](https://github.com/OvertureMaps/operating-procedures/blob/main/development/github-usage.md#maintainer-adopting-omf-pr-checks) for how it is set up.
 
-- **Overture PR Checks** (original) — accepts every row above: both syntaxes and both the Conventional Commits and legacy type words.
-- **Overture PR Checks (v2)** — accepts only the Conventional Commits column and the `type:` syntax.
+### PR type contracts
 
-Since this check runs as an org-required workflow, individual repos have no toggleable input to control it — the mechanism is choosing which named workflow to require. A repo's maintainers switch from **Overture PR Checks** to **Overture PR Checks (v2)** whenever that repo is ready to fully migrate — see the [maintainer guide](https://github.com/OvertureMaps/operating-procedures/blob/main/development/pr-checks-maintainer.md) for how to set it.
+The type in a PR title is a promise about what the PR contains. Reviewers use it to decide how much scrutiny a PR needs, so a PR must keep the contract of its type.
+
+- **One PR, one type.** If a change needs two types, such as a refactor that also fixes a bug or a docs PR that carries a code change, split it into separate PRs.
+- Changes that are a necessary part of the stated type don't count as mixing. A `feat` includes its tests and docs, and a `fix` includes its regression test.
+- If review shows that a PR breaks its contract, retitle it to the type that fits or split it.
+- Pick the most specific type that fits. Use `chore` only when no other type does.
+
+#### `fix`
+
+- **Promises:** Corrects behavior that differs from what the code, documentation or schema intends, and addresses the cause rather than only the symptom.
+- **Must not contain:** New functionality, or refactoring and cleanup unrelated to the defect.
+- **Reviewers can skip:** Review of broader design and new public surface, since none is added.
+- **Reviewers must check:** The root cause is addressed, and a regression test fails without the fix.
+
+#### `feat`
+
+- **Promises:** Adds new capability or extends existing capability, with tests and documentation for the new behavior.
+- **Must not contain:** Unrelated bug fixes or refactors. Behavior that existing users rely on stays the same unless the title carries `!`.
+- **Reviewers can skip:** Nothing by default. `feat` gets the fullest review.
+- **Reviewers must check:** The design, any new public interface or schema, backward compatibility, and test and documentation coverage.
+
+#### `docs`
+
+- **Promises:** Changes documentation only. No executable behavior, configuration or schema changes.
+- **Must not contain:** Logic, configuration or schema changes. In source files, only comments and docstrings may change.
+- **Reviewers can skip:** Behavior and test review.
+- **Reviewers must check:** The text matches current behavior, links resolve, and the diff touches no executable code.
+
+#### `style`
+
+- **Promises:** Changes formatting only, such as whitespace, line wrapping or import order, with no change in meaning. Ideally the diff is formatter output.
+- **Must not contain:** Renames, logic changes, or any edit a formatter would not make.
+- **Reviewers can skip:** Logic and design review.
+- **Reviewers must check:** The diff is mechanical. Re-running the formatter produces no further changes, and nothing semantic is hidden in the noise.
+
+#### `refactor`
+
+- **Promises:** Restructures code without changing externally observable behavior, output or schema.
+- **Must not contain:** Bug fixes, new features, performance work, or changes to behavior or output. If behavior changes, it is not a refactor.
+- **Reviewers can skip:** Re-verifying requirements and new behavior.
+- **Reviewers must check:** Existing tests pass unmodified (test edits are limited to following moved or renamed code), and nothing outside the stated scope changed.
+
+#### `test`
+
+- **Promises:** Adds or updates tests, fixtures or test tooling only.
+- **Must not contain:** Changes to non-test code. If testing needs a code change, make that change in a `fix` or `refactor` PR.
+- **Reviewers can skip:** Production-code review.
+- **Reviewers must check:** The tests assert meaningful behavior and would fail if it broke, are not flaky or slow, and fixtures contain no sensitive data.
+
+#### `chore`
+
+- **Promises:** Routine housekeeping with no effect on runtime behavior, build output or documentation, such as ownership files, ignore lists or removing unused files.
+- **Must not contain:** Dependency updates (use `build`), CI changes (use `ci`), or anything that changes runtime behavior.
+- **Reviewers can skip:** Behavior review.
+- **Reviewers must check:** The change really has no runtime effect, and anything removed is no longer referenced.
+
+#### `perf`
+
+- **Promises:** Measurably improves speed or resource use with no change to functional output.
+- **Must not contain:** Behavior changes or unrelated refactors.
+- **Reviewers can skip:** Feature design review.
+- **Reviewers must check:** The description includes before and after measurements, output is identical, and correctness is not traded for speed.
+
+#### `build`
+
+- **Promises:** Changes the build system, packaging, container images or dependencies, including dependency version bumps.
+- **Must not contain:** Source changes beyond what the build or dependency change requires, or CI workflow changes (use `ci`).
+- **Reviewers can skip:** Line-by-line review of lockfile or vendored content.
+- **Reviewers must check:** Manifest and lockfile agree, the release notes of bumped dependencies for breaking changes, the license of any new dependency, and that the build still succeeds.
+
+#### `ci`
+
+- **Promises:** Changes CI/CD configuration and automation, such as workflows and pipelines.
+- **Must not contain:** Application code, or dependency changes (use `build`).
+- **Reviewers can skip:** Application behavior review.
+- **Reviewers must check:** Permissions are least privilege, actions are pinned, secrets are handled safely, no workflow triggered with elevated permissions runs untrusted PR code, and the workflow has run successfully.
+
+#### `revert`
+
+- **Promises:** Undoes a previous change in full and restores the prior behavior. The description links the reverted PR and states why.
+- **Must not contain:** Anything beyond the revert, such as a partial revert or a new fix mixed in.
+- **Reviewers can skip:** Re-reviewing the design of the original change.
+- **Reviewers must check:** The diff is the inverse of the original change, the reason is documented, nothing merged since depends on the reverted change, and any data or schema effects are undone safely.
 
 ### Staleness thresholds
 
@@ -81,7 +162,7 @@ Overture has contributors across many repos and organizations. Without consisten
 
 ### Why title format matters
 
-A consistent title format makes changelogs, release notes, and search useful without manual categorization. The `type` prefix is machine-readable and gives reviewers immediate context when triaging a queue of open PRs. Since this check runs as an org-required workflow with no per-repo input to flip, offering **Overture PR Checks (v2)** as a discrete workflow (which also accomplishes other, unrelated improvements) alongside the original **Overture PR Checks** lets each repo's maintainers switch whenever their contributors are ready, rather than forcing every repo onto one org-wide deadline. Bracket syntax and legacy type words stay supported indefinitely under the original Overture PR Checks.
+A consistent title format makes changelogs, release notes, and search useful without manual categorization. The `type` prefix is machine-readable and gives reviewers immediate context when triaging a queue of open PRs. Each type also carries a contract (see [PR type contracts](#pr-type-contracts)), so the prefix tells a reviewer how much scrutiny the PR needs and keeps unrelated kinds of change out of the same PR.
 
 ### Why linked issues are required
 
@@ -111,4 +192,4 @@ See [dco-guidelines.md](https://github.com/OvertureMaps/.github/blob/main/docs/d
 
 ---
 
-Repo maintainers: see the [PR checks maintainer guide](https://github.com/OvertureMaps/operating-procedures/blob/main/development/pr-checks-maintainer.md) for setup, configuration, and customization.
+Repo maintainers: see the [PR checks maintainer guide](https://github.com/OvertureMaps/operating-procedures/blob/main/development/github-usage.md#maintainer-adopting-omf-pr-checks) for setup, configuration, and customization.
