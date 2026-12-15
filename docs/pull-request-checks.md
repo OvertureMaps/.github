@@ -70,7 +70,7 @@ The type in a PR title is a promise about what the PR contains. Reviewers use it
 
 #### `fix`
 
-- **Promises:** Corrects behavior that differs from what the code, documentation or schema intends, and addresses the cause rather than only the symptom.
+- **Promises:** Corrects behavior that differs from what the code or schema intends, and addresses the cause rather than only the symptom.
 - **Must not contain:** New functionality, or refactoring and cleanup unrelated to the defect.
 - **Reviewers can skip:** Review of broader design and new public surface, since none is added.
 - **Reviewers must check:** The root cause is addressed, and a regression test fails without the fix.
